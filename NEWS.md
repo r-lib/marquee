@@ -1,4 +1,4 @@
-# marquee (development version)
+# marquee 1.4.0
 
 * Added support for vertical typesetting (tategaki). The `text_direction` style
   property now accepts `"ttb"` (top-to-bottom columns progressing
