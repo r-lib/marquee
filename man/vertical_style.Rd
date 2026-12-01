@@ -11,7 +11,7 @@ vertical_style(
   header_font = "",
   code_font = "mono",
   strong_font = NULL,
-  emphasis = "●",
+  emphasis = NULL,
   ...
 )
 }
@@ -35,10 +35,15 @@ emphasis in Japanese typesetting is conventionally done by switching from
 mincho to a gothic typeface rather than by bolding. If \code{NULL} (the
 default), strong text is bolded}
 
-\item{emphasis}{The emphasis mark (kenten) used for \code{em} spans. Set to \code{NA}
-to use italics instead. Common marks to copy-paste: \code{"●"} (the most
-common), \code{"○"}, \code{"◎"}, \code{"▲"}, \code{"△"}, \code{"■"}, \code{"□"}, \code{"★"}, \code{"☆"}, \code{"・"},
-\code{"﹅"} (sesame dot), and \code{"※"} (common in Korean texts)}
+\item{emphasis}{The emphasis mark (kenten) used for \code{em} spans. Defaults to
+the black circle\ifelse{latex}{\out{ (U+25CF)}}{ (`"●"`)}. Set to \code{NA}
+to use italics instead. Common marks to copy-paste:
+\ifelse{latex}{\out{These glyphs cannot be typeset in a PDF manual, so
+their code points are given instead: U+25CF (black circle, the most
+common), U+25CB, U+25CE, U+25B2, U+25B3, U+25A0, U+25A1, U+2605, U+2606,
+U+30FB, U+FE45 (sesame dot), and U+203B (common in Korean texts)}}{`"●"`
+(the most common), `"○"`, `"◎"`, `"▲"`, `"△"`, `"■"`, `"□"`, `"★"`,
+`"☆"`, `"・"`, `"﹅"` (sesame dot), and `"※"` (common in Korean texts)}}
 
 \item{...}{
   Arguments passed on to \code{\link{base_style}}
@@ -55,6 +60,10 @@ common), \code{"○"}, \code{"◎"}, \code{"▲"}, \code{"△"}, \code{"■"}, \
 `"ultraexpanded"`)}
     \item{\code{features}}{A \link[systemfonts:font_feature]{font_feature} object specifying
 any OpenType font features to apply to the font}
+    \item{\code{variation}}{A \link[systemfonts:font_variation]{font_variation} object
+specifying the coordinates on the variable font axes to use. Settings here
+take precedence over the corresponding \code{weight}, \code{italic}, and \code{width}
+settings during shaping and rendering}
     \item{\code{color}}{Is the color of the font}
     \item{\code{lineheight}}{The spacing between subsequent lines relative to the font
 size. Can be \code{\link[=relative]{relative()}} in which case it is based on the parent lineheight.}
@@ -131,8 +140,10 @@ This function facilitates construction of a complete style set for
 vertically typeset text, following traditional Japanese typesetting
 conventions (tategaki): text flows in top-to-bottom columns, headings are
 centered with space to either side, emphasis is given with emphasis marks
-(kenten) rather than italics, unordered lists use \verb{・} bullets, ordered
-lists use kanji numerals (一、二、…), and code blocks are set horizontally
+(kenten) rather than italics, unordered lists use
+\ifelse{latex}{\out{katakana middle dot (U+30FB)}}{`・`} bullets, ordered
+lists use kanji numerals\ifelse{latex}{\out{}}{ (一、二、…)}, and code
+blocks are set horizontally
 (yokogaki) as is customary in Japanese print.
 }
 \examples{

@@ -319,6 +319,11 @@ marquee_grob <- function(
   # Add spacing for inline padding
   parsed <- add_inline_padding(parsed)
 
+  # Transpose blocks set in vertical-only scripts (e.g. Mongolian). The
+  # shaper resolves "auto" from the string content; mirror that resolution
+  # here so block layout follows suit
+  parsed <- resolve_auto_vertical(parsed)
+
   # Set flow-end margin for tight list `li` elements to match the lineheight
   is_tight <- parsed$type == "li" & parsed$tight
   parsed$margin_top[is_tight] <- 0
@@ -473,10 +478,11 @@ marquee_grob <- function(
     height <- unit(height, default.units)
   }
 
-  # Resolve the layout direction and flow axis of each block. "auto" is
-  # treated as horizontal for layout purposes (vertical-only scripts shaped as
-  # ttb under "auto" are not yet transposed). The flow axis is the block
-  # direction of the parent (root blocks flow in their own direction)
+  # Resolve the layout direction and flow axis of each block. "auto" has at
+  # this point been transposed for vertical-only scripts; what remains is
+  # horizontal and treated as "ltr" for layout purposes (any bidi reordering
+  # happens inside the shaper). The flow axis is the block direction of the
+  # parent (root blocks flow in their own direction)
   blocks$direction[blocks$direction == "auto"] <- "ltr"
   blocks$vertical <- blocks$direction %in% c("ttb", "ttb-ltr")
   blocks$flow <- blocks$direction
@@ -2066,16 +2072,29 @@ makeContext.marquee_grob <- function(x) {
       )
       mark_w <- mark$metrics$width[1]
       mark_h <- mark$metrics$height[1]
+      ### Pen offsets that place the center of the mark's line box at (0, 0).
+      ### The line box center sits (ascender + descender) / 2 above the
+      ### baseline (descender is negative)
+      mark_dx <- mark$shape$x_offset[1] + mark_w / 2
+      mark_dy <- (mark$shape$ascender[1] + mark$shape$descender[1]) / 2
       gap <- size / 10
       if (vertical) {
+        ### One mark per main-axis cell: in tate-chu-yoko runs the glyphs
+        ### after the first have zero advance and a degenerate cell; they
+        ### are covered by the mark of the first glyph
+        ind <- ind[x$shape$advance[ind] != 0]
         ### Center the mark on the glyph's cell and place it beside the
-        ### em-box edge (right for ttb, left for ttb-ltr)
-        center_y <- (x$shape$cell_y0[ind] + x$shape$cell_y1[ind]) / 2
+        ### column edge (right for ttb, left for ttb-ltr). The edge is taken
+        ### per line since half-width (tate) glyphs have cells narrower than
+        ### the column
         if (x$text$text_direction[i] == "ttb") {
-          center_x <- x$shape$cell_x1[ind] + gap + mark_w / 2
+          edge <- ave(x$shape$cell_x1[ind], x$shape$metric_id[ind], FUN = max)
+          center_x <- edge + gap + mark_w / 2
         } else {
-          center_x <- x$shape$cell_x0[ind] - gap - mark_w / 2
+          edge <- ave(x$shape$cell_x0[ind], x$shape$metric_id[ind], FUN = min)
+          center_x <- edge - gap - mark_w / 2
         }
+        center_y <- (x$shape$cell_y0[ind] + x$shape$cell_y1[ind]) / 2
       } else {
         center_x <- x$shape$x_offset[ind] + x$shape$advance[ind] / 2
         center_y <- x$shape$y_offset[ind] +
@@ -2089,8 +2108,8 @@ makeContext.marquee_grob <- function(x) {
         index = mark$shape$index[1],
         metric_id = x$shape$metric_id[ind],
         string_id = i,
-        x_offset = center_x - mark$shape$x_offset[1] - mark_w / 2,
-        y_offset = center_y - mark$shape$y_offset[1] - mark_h / 2,
+        x_offset = center_x - mark_dx,
+        y_offset = center_y - mark_dy,
         font_path = mark$shape$font_path[1],
         font_index = mark$shape$font_index[1],
         font_size = mark$shape$font_size[1],
@@ -2947,6 +2966,57 @@ outline_glyphs <- function(glyph_info, shape) {
 
 # Shift a shape data frame (as returned by textshaping::shape_text()) along
 # with its glyph cell boxes, so the two never go out of sync
+
+# Scripts without a horizontal direction resolve to vertical text when the
+# shaper is given `direction = "auto"` (Mongolian and Phags-pa, per
+# HarfBuzz). Used to pre-filter blocks before probing their resolved
+# direction so that ordinary horizontal documents pay no extra cost
+vertical_script_pattern <- "[\u1800-\u18AF\u11660-\u1167F\uA840-\uA87F]"
+
+# Mirror the shaper's "auto" direction resolution at the document level: if
+# every text block of a document rooted at an "auto" block resolves to the
+# same vertical direction, the whole document adopts it so that block layout
+# is transposed along with the shaping. Documents with horizontally
+# resolving blocks are left untouched: mixed-direction (bidi) text keeps
+# full shaper handling and vertical-script islands in horizontal documents
+# keep their existing (content-shaped) behaviour
+resolve_auto_vertical <- function(parsed) {
+  if (!any(parsed$text_direction == "auto")) {
+    return(parsed)
+  }
+  roots <- which(parsed$indentation == 1)
+  groups <- rep(seq_along(roots), times = diff(c(roots, nrow(parsed) + 1)))
+  for (rows in split(seq_len(nrow(parsed)), groups)) {
+    if (parsed$text_direction[rows[1]] != "auto") {
+      next
+    }
+    if (!any(grepl(vertical_script_pattern, parsed$text[rows], perl = TRUE))) {
+      next
+    }
+    # Resolve each text block individually, mirroring the per-string
+    # resolution the shaper performs
+    blocks <- split(rows, parsed$block[rows])
+    block_text <- vapply(
+      blocks,
+      function(r) paste0(parsed$text[r], collapse = ""),
+      character(1)
+    )
+    has_text <- nzchar(block_text)
+    block_dir <- rep(NA_character_, length(block_text))
+    block_dir[has_text] <- textshaping::shape_text(
+      block_text[has_text],
+      direction = "auto"
+    )$metrics$direction
+    # Only transpose when the document is unambiguously vertical
+    directions <- unique(block_dir[!is.na(block_dir)])
+    if (length(directions) == 1 && directions %in% c("ttb", "ttb-ltr")) {
+      auto <- rows[parsed$text_direction[rows] == "auto"]
+      parsed$text_direction[auto] <- directions
+    }
+  }
+  parsed
+}
+
 ## Physical (start, end) sides of the flow axis per direction: right/left
 ## for ttb, left/right for ttb-ltr, top/bottom otherwise
 flow_sides <- function(flow) {

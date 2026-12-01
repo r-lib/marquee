@@ -86,9 +86,13 @@
 #' drawn beside every glyph in the span (to the right of the column in
 #' vertical text, above the line in horizontal text), or `NA` for no mark.
 #' Traditional Japanese typesetting uses emphasis marks instead of italics.
-#' Common marks to copy-paste: `"●"` (the most common), `"○"`, `"◎"`, `"▲"`,
-#' `"△"`, `"■"`, `"□"`, `"★"`, `"☆"`, `"・"`, `"﹅"` (sesame dot), and `"※"`
-#' (common in Korean texts)
+#' Common marks to copy-paste:
+#' \ifelse{latex}{\out{These glyphs cannot be typeset in a PDF manual, so
+#' their code points are given instead: U+25CF (black circle, the most
+#' common), U+25CB, U+25CE, U+25B2, U+25B3, U+25A0, U+25A1, U+2605, U+2606,
+#' U+30FB, U+FE45 (sesame dot), and U+203B (common in Korean texts)}}{`"●"`
+#' (the most common), `"○"`, `"◎"`, `"▲"`, `"△"`, `"■"`, `"□"`, `"★"`,
+#' `"☆"`, `"・"`, `"﹅"` (sesame dot), and `"※"` (common in Korean texts)}
 #' @param baseline The baseline shift to apply to the text
 #' @param img_asp The default aspect ratio for block level images if not
 #' provided by the image itself

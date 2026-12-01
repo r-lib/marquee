@@ -4,8 +4,10 @@
 #' vertically typeset text, following traditional Japanese typesetting
 #' conventions (tategaki): text flows in top-to-bottom columns, headings are
 #' centered with space to either side, emphasis is given with emphasis marks
-#' (kenten) rather than italics, unordered lists use `・` bullets, ordered
-#' lists use kanji numerals (一、二、…), and code blocks are set horizontally
+#' (kenten) rather than italics, unordered lists use
+#' \ifelse{latex}{\out{katakana middle dot (U+30FB)}}{`・`} bullets, ordered
+#' lists use kanji numerals\ifelse{latex}{\out{}}{ (一、二、…)}, and code
+#' blocks are set horizontally
 #' (yokogaki) as is customary in Japanese print.
 #'
 #' @param direction The writing direction: `"ttb"` for Japanese/Chinese style
@@ -21,10 +23,15 @@
 #' emphasis in Japanese typesetting is conventionally done by switching from
 #' mincho to a gothic typeface rather than by bolding. If `NULL` (the
 #' default), strong text is bolded
-#' @param emphasis The emphasis mark (kenten) used for `em` spans. Set to `NA`
-#' to use italics instead. Common marks to copy-paste: `"●"` (the most
-#' common), `"○"`, `"◎"`, `"▲"`, `"△"`, `"■"`, `"□"`, `"★"`, `"☆"`, `"・"`,
-#' `"﹅"` (sesame dot), and `"※"` (common in Korean texts)
+#' @param emphasis The emphasis mark (kenten) used for `em` spans. Defaults to
+#' the black circle\ifelse{latex}{\out{ (U+25CF)}}{ (`"●"`)}. Set to `NA`
+#' to use italics instead. Common marks to copy-paste:
+#' \ifelse{latex}{\out{These glyphs cannot be typeset in a PDF manual, so
+#' their code points are given instead: U+25CF (black circle, the most
+#' common), U+25CB, U+25CE, U+25B2, U+25B3, U+25A0, U+25A1, U+2605, U+2606,
+#' U+30FB, U+FE45 (sesame dot), and U+203B (common in Korean texts)}}{`"●"`
+#' (the most common), `"○"`, `"◎"`, `"▲"`, `"△"`, `"■"`, `"□"`, `"★"`,
+#' `"☆"`, `"・"`, `"﹅"` (sesame dot), and `"※"` (common in Korean texts)}
 #' @inheritDotParams base_style -family -size -text_direction -mixed
 #'
 #' @return A style set object
@@ -41,9 +48,10 @@ vertical_style <- function(
   header_font = "",
   code_font = "mono",
   strong_font = NULL,
-  emphasis = "\u25CF",
+  emphasis = NULL,
   ...
 ) {
+  emphasis <- emphasis %||% "\u25CF"
   direction <- arg_match0(direction, c("ttb", "ttb-ltr"))
   ttb <- direction == "ttb"
 

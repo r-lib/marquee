@@ -90,6 +90,35 @@ test_that("block flow is right-to-left in ttb and left-to-right in ttb-ltr", {
   expect_gt(x2l[1], x1l[2])
 })
 
+test_that("auto direction transposes documents in vertical-only scripts", {
+  mongolian <- "ᠮᠣᠩᠭᠣᠯ ᠬᠡᠯᠡ ᠪᠣᠯ ᠮᠣᠩᠭᠣᠯ ᠤᠯᠤᠰ ᠤᠨ ᠠᠶᠠᠯᠭᠤ ᠶᠤᠮ᠃ ᠤᠢᠭᠤᠷᠵᠢᠨ ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ ᠪᠣᠯ ᠳᠡᠡᠳᠡ ᠡᠴᠡ ᠳᠣᠣᠳᠣ ᠬᠡᠯᠲᠡᠢ᠃"
+  g <- v_grob(
+    mongolian,
+    classic_style(),
+    width = NA,
+    height = grid::unit(80, "bigpts")
+  )
+
+  # The root block has been transposed to Mongolian-style vertical
+  expect_equal(g$text$text_direction[g$text$indentation == 1], "ttb-ltr")
+
+  # Multiple columns, packing left-to-right, running top-to-bottom
+  cols <- sort(unique(g$shape$x_offset))
+  expect_gt(length(cols), 1)
+  first_col <- g$shape[g$shape$x_offset == min(cols), ]
+  expect_true(all(diff(first_col$y_offset) < 0))
+})
+
+test_that("auto direction leaves horizontal documents untouched", {
+  g <- v_grob("Hello world", classic_style())
+  expect_equal(g$text$text_direction[g$text$indentation == 1], "auto")
+
+  # A document whose first strong character is not from a vertical-only
+  # script stays horizontal even if it contains Mongolian later on
+  g <- v_grob("Hello\n\nᠮᠣᠩᠭᠣᠯ ᠬᠡᠯᠡ", classic_style())
+  expect_equal(g$text$text_direction[g$text$indentation == 1], "auto")
+})
+
 test_that("mixed = 'rotate' rotates horizontal-only runs", {
   g <- v_grob("日本語ABC文字", width = NA, height = grid::unit(200, "bigpts"))
   rotated <- g$shape[g$shape$rotation != 0, ]
