@@ -280,9 +280,10 @@ base_style(
   beside every glyph in the span (to the right of the column in vertical
   text, above the line in horizontal text), or `NA` for no mark.
   Traditional Japanese typesetting uses emphasis marks instead of
-  italics. Common marks to copy-paste: `"●"` (the most common), `"○"`,
-  `"◎"`, `"▲"`, `"△"`, `"■"`, `"□"`, `"★"`, `"☆"`, `"・"`, `"﹅"`
-  (sesame dot), and `"※"` (common in Korean texts)
+  italics. Common marks to copy-paste: \`"●"\` (the most common),
+  \`"○"\`, \`"◎"\`, \`"▲"\`, \`"△"\`, \`"■"\`, \`"□"\`, \`"★"\`,
+  \`"☆"\`, \`"・"\`, \`"﹅"\` (sesame dot), and \`"※"\` (common in
+  Korean texts)
 
 - baseline:
 

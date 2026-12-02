@@ -3,14 +3,18 @@
 vertically typeset text, following traditional Japanese typesetting
 conventions (tategaki): text flows in top-to-bottom columns, headings are
 centered with space to either side, emphasis is given with emphasis marks
-(kenten) rather than italics, unordered lists use ・ bullets, ordered
-lists use kanji numerals (一、二、…), and code blocks are set horizontally
+(kenten) rather than italics, unordered lists use
+`・` bullets, ordered
+lists use kanji numerals (一、二、…), and code
+blocks are set horizontally
 (yokogaki) as is customary in Japanese print."><meta property="og:description" content="This function facilitates construction of a complete style set for
 vertically typeset text, following traditional Japanese typesetting
 conventions (tategaki): text flows in top-to-bottom columns, headings are
 centered with space to either side, emphasis is given with emphasis marks
-(kenten) rather than italics, unordered lists use ・ bullets, ordered
-lists use kanji numerals (一、二、…), and code blocks are set horizontally
+(kenten) rather than italics, unordered lists use
+`・` bullets, ordered
+lists use kanji numerals (一、二、…), and code
+blocks are set horizontally
 (yokogaki) as is customary in Japanese print."><meta property="og:image" content="https://marquee.r-lib.org/logo.png"><meta name="robots" content="noindex"><script src="https://cdn.jsdelivr.net/gh/posit-dev/supported-by-posit/js/badge.min.js" data-max-height="43" data-light-bg="#666f76" data-light-fg="#f9f9f9"></script><script defer data-domain="marquee.r-lib.org,all.tidyverse.org" src="https://plausible.io/js/plausible.js"></script></head><body>
     <a href="#container" class="visually-hidden-focusable">Skip to content</a>
 
@@ -19,7 +23,7 @@ lists use kanji numerals (一、二、…), and code blocks are set horizontally
 
     <a class="navbar-brand me-2" href="../index.html">marquee</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.4.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,8 +65,10 @@ lists use kanji numerals (一、二、…), and code blocks are set horizontally
 vertically typeset text, following traditional Japanese typesetting
 conventions (tategaki): text flows in top-to-bottom columns, headings are
 centered with space to either side, emphasis is given with emphasis marks
-(kenten) rather than italics, unordered lists use <code>・</code> bullets, ordered
-lists use kanji numerals (一、二、…), and code blocks are set horizontally
+(kenten) rather than italics, unordered lists use
+`・` bullets, ordered
+lists use kanji numerals (一、二、…), and code
+blocks are set horizontally
 (yokogaki) as is customary in Japanese print.</p>
     </div>
 
@@ -75,7 +81,7 @@ lists use kanji numerals (一、二、…), and code blocks are set horizontally
 <span>  header_font <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  code_font <span class="op">=</span> <span class="st">"mono"</span>,</span>
 <span>  strong_font <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  emphasis <span class="op">=</span> <span class="st">"●"</span>,</span>
+<span>  emphasis <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -116,10 +122,12 @@ default), strong text is bolded</p></dd>
 
 
 <dt id="arg-emphasis">emphasis<a class="anchor" aria-label="anchor" href="#arg-emphasis"></a></dt>
-<dd><p>The emphasis mark (kenten) used for <code>em</code> spans. Set to <code>NA</code>
-to use italics instead. Common marks to copy-paste: <code>"●"</code> (the most
-common), <code>"○"</code>, <code>"◎"</code>, <code>"▲"</code>, <code>"△"</code>, <code>"■"</code>, <code>"□"</code>, <code>"★"</code>, <code>"☆"</code>, <code>"・"</code>,
-<code>"﹅"</code> (sesame dot), and <code>"※"</code> (common in Korean texts)</p></dd>
+<dd><p>The emphasis mark (kenten) used for <code>em</code> spans. Defaults to
+the black circle (`"●"`). Set to <code>NA</code>
+to use italics instead. Common marks to copy-paste:
+`"●"`
+(the most common), `"○"`, `"◎"`, `"▲"`, `"△"`, `"■"`, `"□"`, `"★"`,
+`"☆"`, `"・"`, `"﹅"` (sesame dot), and `"※"` (common in Korean texts)</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -142,6 +150,12 @@ common), <code>"○"</code>, <code>"◎"</code>, <code>"▲"</code>, <code>"△"
     <dt><code>features</code></dt>
 <dd><p>A <a href="https://systemfonts.r-lib.org/reference/font_feature.html" class="external-link">font_feature</a> object specifying
 any OpenType font features to apply to the font</p></dd>
+
+    <dt><code>variation</code></dt>
+<dd><p>A <a href="https://systemfonts.r-lib.org/reference/font_variation.html" class="external-link">font_variation</a> object
+specifying the coordinates on the variable font axes to use. Settings here
+take precedence over the corresponding <code>weight</code>, <code>italic</code>, and <code>width</code>
+settings during shaping and rendering</p></dd>
 
     <dt><code>color</code></dt>
 <dd><p>Is the color of the font</p></dd>

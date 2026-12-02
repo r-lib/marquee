@@ -2,6 +2,10 @@
 
 ## marquee (development version)
 
+## marquee 1.4.0
+
+CRAN release: 2026-12-01
+
 - Added support for vertical typesetting (tategaki). The
   `text_direction` style property now accepts `"ttb"` (top-to-bottom
   columns progressing right-to-left, as in Japanese and traditional
@@ -23,6 +27,9 @@
   constructor provides a style set with traditional tategaki defaults
   (kenten emphasis, kanji list numbering, hanging bullets, centered
   headings, horizontal code blocks)
+- Documents written in vertical-only scripts (Mongolian, Phags-pa) are
+  now automatically typeset vertically when `text_direction` is `"auto"`
+  (the default), mirroring the shaper’s per-script direction resolution
 - Ordered list bullets are now templates: the digit character selects
   the numbering system (arabic, Han, Roman, circled, parenthesized, and
   other Unicode digit systems), and `"_"` auto-detects a

@@ -4,7 +4,7 @@ This function facilitates construction of a complete style set for
 vertically typeset text, following traditional Japanese typesetting
 conventions (tategaki): text flows in top-to-bottom columns, headings
 are centered with space to either side, emphasis is given with emphasis
-marks (kenten) rather than italics, unordered lists use `・` bullets,
+marks (kenten) rather than italics, unordered lists use \`・\` bullets,
 ordered lists use kanji numerals (一、二、…), and code blocks are set
 horizontally (yokogaki) as is customary in Japanese print.
 
@@ -18,7 +18,7 @@ vertical_style(
   header_font = "",
   code_font = "mono",
   strong_font = NULL,
-  emphasis = "●",
+  emphasis = NULL,
   ...
 )
 ```
@@ -57,10 +57,11 @@ vertical_style(
 
 - emphasis:
 
-  The emphasis mark (kenten) used for `em` spans. Set to `NA` to use
-  italics instead. Common marks to copy-paste: `"●"` (the most common),
-  `"○"`, `"◎"`, `"▲"`, `"△"`, `"■"`, `"□"`, `"★"`, `"☆"`, `"・"`, `"﹅"`
-  (sesame dot), and `"※"` (common in Korean texts)
+  The emphasis mark (kenten) used for `em` spans. Defaults to the black
+  circle (\`"●"\`). Set to `NA` to use italics instead. Common marks to
+  copy-paste: \`"●"\` (the most common), \`"○"\`, \`"◎"\`, \`"▲"\`,
+  \`"△"\`, \`"■"\`, \`"□"\`, \`"★"\`, \`"☆"\`, \`"・"\`, \`"﹅"\`
+  (sesame dot), and \`"※"\` (common in Korean texts)
 
 - ...:
 
@@ -92,6 +93,15 @@ vertical_style(
   :   A
       [font_feature](https://systemfonts.r-lib.org/reference/font_feature.html)
       object specifying any OpenType font features to apply to the font
+
+  `variation`
+
+  :   A
+      [font_variation](https://systemfonts.r-lib.org/reference/font_variation.html)
+      object specifying the coordinates on the variable font axes to
+      use. Settings here take precedence over the corresponding
+      `weight`, `italic`, and `width` settings during shaping and
+      rendering
 
   `color`
 
