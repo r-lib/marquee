@@ -1,5 +1,7 @@
 # marquee (development version)
 
+* Fixed a bug with passing variation information into grid
+
 # marquee 1.4.0
 
 * Added support for vertical typesetting (tategaki). The `text_direction` style

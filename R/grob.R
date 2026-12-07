@@ -2376,20 +2376,20 @@ makeContent.marquee_grob <- function(x) {
     font_id <- paste0(x$shape$font_path, "&", x$shape$font_index, "&", var_key)
     font_match <- match(font_id, unique(font_id))
     unique_font <- !duplicated(font_id)
+    # Use named arguments: `variations` comes after `PSname` in the
+    # glyphFont() signature, so positional passing would silently put the
+    # variations in the wrong slot
     font_args <- list(
-      x$shape$font_path[unique_font],
-      x$shape$font_index[unique_font],
-      "",
-      0,
-      ""
+      file = x$shape$font_path[unique_font],
+      index = x$shape$font_index[unique_font],
+      family = "",
+      weight = 0,
+      style = ""
     )
     if (glyph_supports_variation()) {
-      font_args <- c(
-        font_args,
-        list(lapply(
-          x$shape$variation[unique_font],
-          variation_to_font_variation
-        ))
+      font_args$variations <- lapply(
+        x$shape$variation[unique_font],
+        variation_to_font_variation
       )
     }
     fonts <- inject(Map(glyphFont, !!!font_args))
