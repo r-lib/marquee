@@ -1,5 +1,9 @@
 # Changelog
 
+## marquee 1.4.1
+
+- Fixed a bug with passing variation information into grid
+
 ## marquee 1.4.0
 
 CRAN release: 2026-12-01
