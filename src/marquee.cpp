@@ -9,6 +9,7 @@
 #include <cpp11/list.hpp>
 #include <cpp11/list_of.hpp>
 
+#include <cstdlib>
 #include <stack>
 #include <string>
 #include <map>
@@ -76,19 +77,25 @@ struct MARQUEE_DATA {
 static UTF_UCS utf_converter;
 
 inline std::string entity_to_unicode(const std::string& entity) {
-  std::string res;
-  if (entity[1] == '#') {
-    uint32_t codepoint = entity[2] == 'x' || entity[2] == 'X' ? std::stoi(entity.substr(2), NULL, 16) : std::stoi(entity.substr(1), NULL, 10);
-    std::vector<uint32_t> str = {codepoint};
-    int n = 0;
-    res = std::string(utf_converter.convert_to_utf(str.data(), 1, n));
-  } else {
-    auto loc = entity_map.find(entity);
-    if (loc != entity_map.end()) {
-      res = loc->second;
+  if (entity.size() >= 4 && entity[1] == '#') {
+    constexpr unsigned long max_codepoint = 0x10FFFF;
+    constexpr unsigned long surrogate_min = 0xD800;
+    constexpr unsigned long surrogate_max = 0xDFFF;
+    constexpr uint32_t replacement_char = 0xFFFD;
+
+    unsigned long val;
+    if (entity[2] == 'x' || entity[2] == 'X') {
+      val = std::strtoul(entity.c_str() + 3, nullptr, 16);
+    } else {
+      val = std::strtoul(entity.c_str() + 2, nullptr, 10);
     }
+    bool invalid = val == 0 || val > max_codepoint || (val >= surrogate_min && val <= surrogate_max);
+    uint32_t codepoint = invalid ? replacement_char : static_cast<uint32_t>(val);
+    int n = 0;
+    return std::string(utf_converter.convert_to_utf(&codepoint, 1, n));
   }
-  return res;
+  auto loc = entity_map.find(entity);
+  return loc == entity_map.end() ? std::string() : loc->second;
 }
 
 inline bool is_font_feature(SEXP elem) {
