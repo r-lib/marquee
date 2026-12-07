@@ -1,5 +1,7 @@
 # marquee (development version)
 
+* Fixed parsing of decimal and hexadecimal HTML numeric character entities (#115)
+
 # marquee 1.4.1
 
 * Fixed a bug with passing variation information into grid
